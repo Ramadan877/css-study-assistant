@@ -1,0 +1,12 @@
+**
+!docker/
+!docker/requirements-api.txt
+!src/
+!src/css_assistant/
+!src/css_assistant/**/
+!src/css_assistant/**/*.py
+!src/css_assistant/static/index.html
+**/.env*
+**/__pycache__/
+**/venv/
+**/.venv/

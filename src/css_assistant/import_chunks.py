@@ -19,7 +19,7 @@ def import_chunks():
     print("Records loaded from JSON:", len(chunks))
 
     with psycopg.connect(
-        host="127.0.0.1",
+        host=os.getenv("CSS_DB_HOST", "127.0.0.1"),
         port=5432,
         dbname="css_assistant",
         user="css_user",

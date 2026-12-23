@@ -13,7 +13,7 @@ if __name__ == "__main__":
         raise ValueError("CSS_DB_PASSWORD is missing from .env")
 
     with psycopg.connect(
-        host="127.0.0.1",
+        host=os.getenv("CSS_DB_HOST", "127.0.0.1"),
         port=5432,
         dbname="css_assistant",
         user="css_user",
