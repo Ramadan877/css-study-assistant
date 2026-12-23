@@ -120,7 +120,6 @@
 
     function showAnswer(text) {
       display('Answer', '');
-      // Only link the known curriculum. Treat all generated text as plain text.
       const source = byId('source');
       text.split(source.href).forEach((part, index) => {
         if (index > 0) {
