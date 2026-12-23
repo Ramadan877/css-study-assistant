@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS Study Assistant</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box }
+    :root { color-scheme: light; --ink:#142e31; --muted:#526766; --green:#116257; --line:#d5ded9 }
+    body { margin:0; color:var(--ink); background:#f6f7f2; font:16px/1.55 system-ui,sans-serif }
+    header { background:#fff; border-bottom:1px solid var(--line) }
+    nav, main { width:min(820px, 90%); margin:auto }
+    nav, .brand, .actions, button, .example, .source { display:flex; align-items:center }
+    nav, .actions, .example { justify-content:space-between }
+    nav { padding:18px 0; gap:12px }
+    .brand { gap:10px; font-size:17px; letter-spacing:-.4px; font-weight:700 }
+    .logo { background:var(--green); color:white; padding:7px; border-radius:10px }
+    a { color:var(--green); text-underline-offset:3px; overflow-wrap:anywhere }
+    .source { gap:6px; font-weight:600; font-size:14px; text-decoration:none }
+    a:hover { text-decoration:underline }
+    main { padding:clamp(34px,6vh,70px) 0 32px }
+    .eyebrow { text-transform:uppercase; font-weight:700; color:var(--green); letter-spacing:1.55px; font-size:12px }
+    h1 { font:normal clamp(38px,5.6vw,58px)/1.07 Georgia,serif; margin:12px 0 14px; letter-spacing:-1.6px }
+    p { margin:0; color:var(--muted) }
+    form, #response { margin-top:26px; border-radius:17px; border:1px solid #c8d6cf; background:white; padding:22px; box-shadow:0 6px 20px #163c3110 }
+    form:focus-within { border-color:var(--green) }
+    label, h2 { font-size:16px; font-weight:650; margin:0 0 10px; display:block }
+    textarea { display:block; font:inherit; line-height:1.6; color:var(--ink); width:100%; min-height:108px; resize:vertical; padding:4px 0; border:0; outline:0 }
+    textarea::placeholder { color:#657674 }
+    .actions { margin-top:10px; padding-top:16px; border-top:1px solid #e8ede8 }
+    #count, footer { font-size:13px; color:var(--muted) }
+    button { font:inherit; cursor:pointer; color:inherit; background:none; border:none; text-align:left }
+    button:focus-visible, a:focus-visible { outline:3px solid #41988d; outline-offset:4px }
+    button:disabled { opacity:.62; cursor:wait }
+    #ask { color:white; background:var(--green); gap:13px; border-radius:9px; font-weight:600; padding:11px 18px; font-size:15px }
+    #ask:hover { background:#0b4d43 }
+    #examples { margin:28px 0 0 }
+    .example { width:100%; gap:16px; border-bottom:1px solid var(--line); padding:14px 0; font-size:15px }
+    .example::after { content:'↗'; color:var(--green); font-size:18px }
+    .example:hover { color:var(--green) }
+    #response { border-left:4px solid var(--green) }
+    #response.error { border-left-color:#a03c32 }
+    #answer { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7 }
+    footer { margin:27px 0 0 }
+    @media(max-width:520px) {
+      nav { flex-wrap:wrap }
+      .brand { font-size:15px }
+      .source { font-size:13px }
+      form, #response { padding:16px }
+      #ask { padding:11px 14px }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav aria-label="Curriculum">
+      <div class="brand">
+        <svg class="logo" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15"/>
+          <path d="M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/>
+        </svg>
+        CSS Study Assistant
+      </div>
+      <a class="source" id="source" target="_blank" rel="noopener noreferrer" href="https://static.uni-graz.at/fileadmin/_files/_faculty_sites/_sowi/Studienservice/Masterpruefung/CSS/MA_Computational_Social_Systems_Beschluss_Senat_KFU_25062025_TU_23062025_eng-GB_BW.pdf">Curriculum PDF ↗</a>
+    </nav>
+  </header>
+  <main>
+    <div class="eyebrow">Computational Social Systems · MSc</div>
+    <h1>Ask about your degree</h1>
+    <p>Find requirements, deadlines and course details in the 2025 curriculum.</p>
+    <form id="form">
+      <label for="question">Your question</label>
+      <textarea id="question" name="question" maxlength="2000" rows="3" placeholder="What do I need to do before submitting my thesis?" aria-describedby="count" required></textarea>
+      <div class="actions">
+        <span id="count">0 / 2,000</span>
+        <button type="submit" id="ask">Ask a question <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <section id="response" hidden>
+        <h2 id="heading">Answer</h2>
+        <div id="answer"></div>
+      </section>
+    </div>
+    <section id="examples">
+      <h2>Try a question</h2>
+      <button class="example" type="button">Is there a presentation I need to give before handing in my dissertation?</button>
+      <button class="example" type="button">What must I complete before registering for the final master's examination?</button>
+      <button class="example" type="button">How many ECTS credits is the master's thesis worth?</button>
+    </section>
+    <footer>Based on the English translation. For binding requirements, consult the official German curriculum.</footer>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const form = byId('form');
+    const input = byId('question');
+    const submit = byId('ask');
+    const examples = document.querySelectorAll('.example');
+    const panel = byId('response');
+    const answer = byId('answer');
+
+    function edited() {
+      byId('count').textContent = input.value.length + ' / 2,000';
+      panel.hidden = true;
+    }
+    input.addEventListener('input', edited);
+    examples.forEach(button => button.addEventListener('click', () => {
+      input.value = button.textContent;
+      edited();
+      input.focus();
+    }));
+
+    function display(title, message, error = false) {
+      panel.hidden = false;
+      panel.classList.toggle('error', error);
+      byId('heading').textContent = title;
+      answer.textContent = message;
+    }
+
+    function showAnswer(text) {
+      display('Answer', '');
+      // Only link the known curriculum. Treat all generated text as plain text.
+      const source = byId('source');
+      text.split(source.href).forEach((part, index) => {
+        if (index > 0) {
+          const link = document.createElement('a');
+          link.href = source.href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Curriculum PDF';
+          answer.append(link);
+        }
+        answer.append(document.createTextNode(part));
+      });
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const question = input.value.trim();
+      if (!question) {
+        display('Check your question', 'Enter a question before submitting.', true);
+        input.focus();
+        return;
+      }
+      input.readOnly = true;
+      submit.disabled = true;
+      examples.forEach(button => button.disabled = true);
+      display('Searching the curriculum…', 'Looking for relevant passages and preparing an answer.');
+      try {
+        const response = await fetch('/questions', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({question})
+        });
+        if (response.status === 422) {
+          display('Check your question', 'Use between 1 and 2,000 characters.', true);
+          return;
+        }
+        if (!response.ok) throw new Error('Request failed');
+        const data = await response.json();
+        if (typeof data.answer !== 'string' || !data.answer.trim()) throw new Error('Empty answer');
+        showAnswer(data.answer);
+      } catch {
+        display('Could not get an answer', 'Your question is still here. Please try again in a moment.', true);
+      } finally {
+        input.readOnly = false;
+        submit.disabled = false;
+        examples.forEach(button => button.disabled = false);
+      }
+    });
+  </script>
+</body>
+</html>
